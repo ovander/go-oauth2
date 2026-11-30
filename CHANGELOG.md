@@ -10,6 +10,12 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Documentation
+
+- `CLAUDE.md`: code navigation and review with Graphify (which tool when, checking a result's
+  commit, impact and callers before a change, tests to run, verdicts on its pull request findings),
+  as in the other Socrate repositories.
+
 ## [1.16.2] - 2026-11-27
 
 Patch release on the **v1.x** line for step-up sign-in. `max_age` on `/oauth/authorize` can be

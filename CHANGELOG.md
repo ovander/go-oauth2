@@ -10,6 +10,15 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Security
+
+- **Built with Go 1.27.5** (`go 1.27.5`, `golang:1.27.5-alpine` pinned by digest). Go 1.27.5 fixes
+  standard-library vulnerabilities in `net/http`, `mime`, `mime/multipart`, `encoding/json` and
+  `encoding/json/v2`. Socrate is an HTTP server, decodes JSON throughout, and parses form bodies
+  with `FormValue`, which reads a multipart body when the request declares one (the hosted login,
+  consent and account pages included). The server binary links the standard library, so a
+  Socrate built with 1.27.4 carries them: rebuild and redeploy. No code change.
+
 ### Documentation
 
 - `CLAUDE.md`: code navigation and review with Graphify (which tool when, checking a result's

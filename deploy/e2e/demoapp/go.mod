@@ -2,7 +2,7 @@ module demoapp
 
 go 1.25.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/ovander/backendkit v1.13.0

@@ -10,6 +10,20 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+## [1.16.3] - 2026-12-08
+
+Security patch release on the **v1.x** line: Socrate is built with Go 1.27.5, whose standard-library
+fixes (`net/http`, `mime`, `mime/multipart`, `encoding/json`) reach its public request paths, and
+takes two dependency updates: `golang-jwt/jwt/v5` 5.4.0 (stricter token parsing: segments with line
+breaks are rejected) and `prometheus/client_golang` 1.25.0. No code change, no migration, no change
+to modes, discovery or claims; `/version` reports `go1.27.5`.
+
+### Upgrade notes
+
+- **Rebuild and redeploy**: the fixes are in the binary, so a server built with Go 1.27.4 keeps
+  them until it is replaced. Deploy together with the admin console v1.7.5 and the monitoring
+  console v1.3.1, whose BFFs take the same Go fixes.
+
 ### Security
 
 - **Built with Go 1.27.5** (`go 1.27.5`, `golang:1.27.5-alpine` pinned by digest). Go 1.27.5 fixes

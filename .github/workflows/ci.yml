@@ -76,6 +76,12 @@ jobs:
       - name: VPS prep test
         run: bash deploy/release-kit/test-vps-prep.sh
 
+      # The installer's preflight decides what reaches /usr/local/bin and /srv: check that it
+      # refuses a modified file and files its SHA256SUMS does not list (an older bundle unpacked
+      # in the same place), and accepts a clean bundle.
+      - name: VPS installer preflight test
+        run: bash deploy/release-kit/test-vps-install.sh
+
       - name: Toolchain matches go.mod (CI and Dockerfile)
         run: |
           want=$(awk '/^toolchain /{t=$2} /^go /{g="go"$2} END{print (t != "" ? t : g)}' go.mod)

@@ -84,9 +84,10 @@ step "0/7 preflight"
 (cd "$BUNDLE" && sha256sum --quiet -c SHA256SUMS) || die "bundle checksum mismatch"
 # The bundle's name follows the Socrate tag only, so a bundle unpacked over an older one of the
 # same name keeps the older one's files. sha256sum -c does not see them, and step 1 would install
-# them with the SPAs: refuse every file the checksums do not list.
+# them with the SPAs: refuse every file the checksums do not list. Anything but a directory
+# counts, symlinks included: cp -r would install one as a link.
 extra="$(cd "$BUNDLE" && LC_ALL=C comm -23 \
-  <(find . -type f ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort) \
+  <(find . ! -type d ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort) \
   <(sed -E 's/^[0-9a-f]{64} [ *]//' SHA256SUMS | LC_ALL=C sort))"
 if [ -n "$extra" ]; then
   printf '%s\n' "$extra" | head -5 | sed 's/^/    /' >&2

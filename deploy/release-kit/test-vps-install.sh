@@ -59,6 +59,14 @@ if [ "$rc" != 0 ] && grep -q 'not listed in SHA256SUMS' "$T/out" && grep -q 'www
   pass "nested SHA256SUMS refused"
 else fail "nested SHA256SUMS not refused (exit $rc):"; sed 's/^/    /' "$T/out"; fi
 
+echo "== an unlisted symlink is refused (cp -r would install it as a link)"
+bundle "$T/link"
+ln -s /etc/passwd "$T/link/www/admin/dist/assets/old.js"
+run "$T/link"
+if [ "$rc" != 0 ] && grep -q 'not listed in SHA256SUMS' "$T/out" && grep -q 'www/admin/dist/assets/old.js' "$T/out"; then
+  pass "unlisted symlink refused"
+else fail "unlisted symlink not refused (exit $rc):"; sed 's/^/    /' "$T/out"; fi
+
 echo "== a modified file is still refused by the checksums"
 bundle "$T/tampered"
 echo "tampered" > "$T/tampered/bin/socrate"

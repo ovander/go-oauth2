@@ -25,7 +25,7 @@ bundle() {
   done
   for u in socrate socrate-admin-bff socrate-monitoring-bff; do echo "[Unit]" > "$1/systemd/$u.service"; done
   echo "Socrate suite release bundle - fixture" > "$1/MANIFEST"
-  (cd "$1" && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort \
+  (cd "$1" && find . -type f ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort \
     | while IFS= read -r f; do sha256sum "$f"; done > SHA256SUMS)
 }
 
@@ -50,6 +50,14 @@ if [ "$rc" != 0 ] && grep -q '2 file(s) in .* are not listed in SHA256SUMS' "$T/
    && grep -q 'www/admin/dist/assets/index-old.js' "$T/out" && ! grep -q 'bundle verified' "$T/out"; then
   pass "stale files refused, named, before anything is verified as installable"
 else fail "stale files not refused (exit $rc):"; sed 's/^/    /' "$T/out"; fi
+
+echo "== a leftover file named SHA256SUMS below the bundle root is refused too"
+bundle "$T/nested"
+echo "old checksums" > "$T/nested/www/admin/dist/SHA256SUMS"
+run "$T/nested"
+if [ "$rc" != 0 ] && grep -q 'not listed in SHA256SUMS' "$T/out" && grep -q 'www/admin/dist/SHA256SUMS' "$T/out"; then
+  pass "nested SHA256SUMS refused"
+else fail "nested SHA256SUMS not refused (exit $rc):"; sed 's/^/    /' "$T/out"; fi
 
 echo "== a modified file is still refused by the checksums"
 bundle "$T/tampered"

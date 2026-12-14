@@ -86,7 +86,7 @@ step "0/7 preflight"
 # same name keeps the older one's files. sha256sum -c does not see them, and step 1 would install
 # them with the SPAs: refuse every file the checksums do not list.
 extra="$(cd "$BUNDLE" && LC_ALL=C comm -23 \
-  <(find . -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort) \
+  <(find . -type f ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort) \
   <(sed -E 's/^[0-9a-f]{64} [ *]//' SHA256SUMS | LC_ALL=C sort))"
 if [ -n "$extra" ]; then
   printf '%s\n' "$extra" | head -5 | sed 's/^/    /' >&2

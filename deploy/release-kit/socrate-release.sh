@@ -203,7 +203,7 @@ caddy/admin-csp-report-only.txt, admin-reporting-endpoints.txt  Report-Only poli
 caddy/admin-bff-paths.txt    the admin site's @bff paths from the same Caddyfile
 Go $(go_want "$SOC_SRC")   Node $(node -v)
 EOF
-(cd "$B" && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do $SHA256 "$f"; done > SHA256SUMS)
+(cd "$B" && find . -type f ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do $SHA256 "$f"; done > SHA256SUMS)
 (cd "$B" && $SHA256 -c --quiet SHA256SUMS >/dev/null 2>&1 || $SHA256 -c SHA256SUMS >/dev/null) || die "SHA256SUMS does not verify"
 mkdir -p "$OUT"
 tar -czf "$OUT/${BUNDLE_NAME}.tar.gz" -C "$WORK" "$BUNDLE_NAME"

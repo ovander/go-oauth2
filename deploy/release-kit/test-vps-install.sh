@@ -8,6 +8,12 @@
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# On a host prepared for Socrate, the installer would go past its preflight and install the
+# fixture files: run this test only where /etc/socrate does not exist (CI runners, a laptop).
+if [ -e /etc/socrate ]; then
+  echo "refusing to run: /etc/socrate exists, so the installer would install the fixture bundle" >&2
+  exit 1
+fi
 SUDO=""; [ "$(id -u)" = 0 ] || SUDO="sudo"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 fails=0
@@ -37,8 +43,10 @@ run() { # BUNDLE -> output in $T/out, exit code in $rc
 echo "== a clean bundle passes the checksum checks"
 bundle "$T/clean"
 run "$T/clean"
-if grep -q 'bundle verified' "$T/out" && ! grep -q 'not listed in SHA256SUMS' "$T/out"; then
-  pass "clean bundle verified"
+# Verified, then stopped by the next preflight check (no env files here), before installing.
+if [ "$rc" != 0 ] && grep -q 'bundle verified' "$T/out" && ! grep -q 'not listed in SHA256SUMS' "$T/out" \
+   && grep -q '/etc/socrate/socrate.env missing' "$T/out"; then
+  pass "clean bundle verified, stopped in the preflight"
 else fail "clean bundle not verified:"; sed 's/^/    /' "$T/out"; fi
 
 echo "== files left over from an older bundle unpacked in the same place are refused"

@@ -39,6 +39,8 @@ OUT="${OUT_DIR:-$ROOT/release}"
 GO_OAUTH2="$ROOT/go-oauth2"; ADMIN="$ROOT/oauth2-admin"; MON="$ROOT/oauth2-monitoring"
 VPS_SSH="${VPS_SSH:-<user>@<vps>}"
 PUBLIC_ISSUER="${PUBLIC_ISSUER:-https://socrate.vandermoten.eu}"
+ADMIN_URL="${ADMIN_URL:-https://admin.socrate.vandermoten.eu}"
+MON_URL="${MON_URL:-https://monitor.socrate.vandermoten.eu}"
 
 ok()   { printf '  [ok] %s\n' "$*"; }
 info() { printf '  - %s\n' "$*"; }
@@ -108,6 +110,10 @@ for src in "$ADMIN_SRC" "$MON_SRC"; do
   want="$(tr -dc '0-9.' < "$src/.nvmrc" 2>/dev/null | cut -d. -f1)"
   [ -z "$want" ] || [ "$node_major" -ge "$want" ] || die "Node $(node -v) is older than $(basename "$src")'s .nvmrc ($want)"
 done
+
+# The consoles' package.json versions: each SPA embeds its own, which the runbook checks.
+ADMIN_VER="$(node -p "require('$ADMIN_SRC/package.json').version")"
+MON_VER="$(node -p "require('$MON_SRC/package.json').version")"
 
 BUNDLE_NAME="socrate-suite-${SOCRATE_REF}"
 B="$WORK/$BUNDLE_NAME"
@@ -197,7 +203,7 @@ caddy/admin-csp-report-only.txt, admin-reporting-endpoints.txt  Report-Only poli
 caddy/admin-bff-paths.txt    the admin site's @bff paths from the same Caddyfile
 Go $(go_want "$SOC_SRC")   Node $(node -v)
 EOF
-(cd "$B" && find . -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do $SHA256 "$f"; done > SHA256SUMS)
+(cd "$B" && find . -type f ! -path ./SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r f; do $SHA256 "$f"; done > SHA256SUMS)
 (cd "$B" && $SHA256 -c --quiet SHA256SUMS >/dev/null 2>&1 || $SHA256 -c SHA256SUMS >/dev/null) || die "SHA256SUMS does not verify"
 mkdir -p "$OUT"
 tar -czf "$OUT/${BUNDLE_NAME}.tar.gz" -C "$WORK" "$BUNDLE_NAME"
@@ -239,12 +245,15 @@ ${fence}
 ${fence}
 cd ~
 sudo /usr/local/sbin/socrate-backup.sh | tail -1
-echo "${bundle_sha}  ${BUNDLE_NAME}.tar.gz" | sha256sum -c - && tar -xzf ${BUNDLE_NAME}.tar.gz && (cd ${BUNDLE_NAME} && sha256sum --quiet -c SHA256SUMS && echo CHECKSUMS-OK)
+echo "${bundle_sha}  ${BUNDLE_NAME}.tar.gz" | sha256sum -c - && rm -rf ${BUNDLE_NAME} && tar -xzf ${BUNDLE_NAME}.tar.gz && (cd ${BUNDLE_NAME} && sha256sum --quiet -c SHA256SUMS && echo CHECKSUMS-OK)
 sudo bash socrate-vps-install.sh ./${BUNDLE_NAME}
 ${fence}
 
 Expect \`CHECKSUMS-OK\`, the backed-up server's version, the number of schema migrations applied,
-and \`all smoke tests passed\`.
+and \`all smoke tests passed\`. The bundle's name follows the Socrate tag only, so a release
+that changes only the consoles has the name of the previous bundle: \`rm -rf\` drops that
+bundle's directory before unpacking, and the installer refuses any file \`SHA256SUMS\` does not
+list.
 
 ## 3. Caddy sites (VPS)
 
@@ -260,9 +269,14 @@ means the sites are already in line.
 
 ${fence}
 curl -s ${PUBLIC_ISSUER}/version; echo
+js=\$(curl -s ${ADMIN_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${ADMIN_URL}/\$js | grep -qF '"${ADMIN_VER}"' && echo "admin console ${ADMIN_VER}: OK" || echo "admin console: NOT ${ADMIN_VER}"
+js=\$(curl -s ${MON_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${MON_URL}/\$js | grep -qF '"${MON_VER}"' && echo "monitoring console ${MON_VER}: OK" || echo "monitoring console: NOT ${MON_VER}"
 ${fence}
 
-Expect \`"version":"${SOCRATE_REF}"\` and \`"commit":"${SOC_COMMIT:0:7}"\`.
+Expect \`"version":"${SOCRATE_REF}"\`, \`"commit":"${SOC_COMMIT:0:7}"\` and \`"build_time":"${BUILD_TIME}"\`:
+the build time is this bundle's own, so it shows the new binary runs even when the Socrate tag
+is the one already deployed. Then \`admin console ${ADMIN_VER}: OK\` and
+\`monitoring console ${MON_VER}: OK\`: each SPA embeds its version in the script its page loads.
 EOF
 (cd "$OUT" && $SHA256 "${BUNDLE_NAME}.tar.gz" socrate-vps-install.sh socrate-caddy-update.sh socrate-vps-prep.sh "RUNBOOK-${SOCRATE_REF}.md" > "SHA256-${SOCRATE_REF}.txt")
 ok "runbook: $OUT/RUNBOOK-${SOCRATE_REF}.md"

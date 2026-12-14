@@ -10,6 +10,19 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Release kit: a bundle unpacked over an older one is refused.** The bundle is named after the
+  Socrate tag only, so a release that changes only the consoles (v1.16.3 with admin v1.7.6 and
+  monitoring v1.3.2) reuses the previous bundle's name. Unpacked over it, the older SPA files
+  stayed, `sha256sum -c SHA256SUMS` still passed, and the installer would have copied them into
+  `/srv/*/dist`. `socrate-vps-install.sh` now refuses any file `SHA256SUMS` does not list, before
+  changing anything, and the runbook removes the old directory before unpacking
+  (`test-vps-install.sh`, run in CI).
+- **Release kit: the runbook checks what was deployed.** Its last step also expects this bundle's
+  `build_time` in `/version` (the Socrate tag alone cannot tell two builds apart) and checks the
+  version each console's SPA serves (`ADMIN_URL`, `MON_URL`).
+
 ## [1.16.3] - 2026-12-08
 
 Security patch release on the **v1.x** line: Socrate is built with Go 1.27.5, whose standard-library

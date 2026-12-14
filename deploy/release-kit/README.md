@@ -66,7 +66,8 @@ with npm, and tar.
 
 Options, as environment variables: `OUT_DIR` (default `./release`), `VPS_SSH` (the
 `user@host` written into the runbook), `PUBLIC_ISSUER` (the URL the runbook checks
-`/version` on).
+`/version` on), `ADMIN_URL` and `MON_URL` (the console URLs the runbook checks the SPA
+versions on).
 
 Output, in `./release/`:
 
@@ -80,7 +81,12 @@ Output, in `./release/`:
 
 Follow the generated `RUNBOOK-<tag>.md`: upload, back up the database, verify and unpack the
 bundle, run the installer, run the Caddy updater (dry run, then `--apply`), and check
-`/version`.
+`/version` (its `build_time` is this bundle's) and the version each console's SPA serves.
+
+The bundle is named after the Socrate tag only, so a release that changes only the consoles
+reuses the previous bundle's name. The runbook removes the old unpacked directory before
+unpacking, and the installer refuses a bundle directory holding any file its `SHA256SUMS` does
+not list: files left over from an older bundle would otherwise be installed with the SPAs.
 
 The installer keeps the previous binaries, SPAs and units in `/var/backups/socrate/install-*`.
 The Caddy updater keeps the previous site files in `/var/backups/socrate/caddy-*`, and restores

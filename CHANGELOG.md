@@ -12,6 +12,11 @@ Capabilities**, non-breaking).
 
 ### Fixed
 
+- **Release kit: the runbook's console check works with vite 8 builds.** It looked for the version
+  in double quotes, as esbuild (vite 7) writes it; vite 8's minifier (Oxc) writes it in backticks, so
+  on a vite 8 build it printed `NOT` even for an SPA that carried the expected version (first seen
+  after the v1.7.7 / v1.3.3 deploy). It now accepts either quote, with the version's dots escaped.
+
 - **Release kit: a bundle unpacked over an older one is refused.** The bundle is named after the
   Socrate tag only, so a release that changes only the consoles (v1.16.3 with admin v1.7.6 and
   monitoring v1.3.2) reuses the previous bundle's name. Unpacked over it, the older SPA files

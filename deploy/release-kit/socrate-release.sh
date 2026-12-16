@@ -114,6 +114,10 @@ done
 # The consoles' package.json versions: each SPA embeds its own, which the runbook checks.
 ADMIN_VER="$(node -p "require('$ADMIN_SRC/package.json').version")"
 MON_VER="$(node -p "require('$MON_SRC/package.json').version")"
+# The minifier quotes the embedded version with double quotes (esbuild, vite 7) or backticks
+# (Oxc, vite 8): the runbook's check accepts either, with the dots escaped for grep -E.
+ADMIN_VER_RE="$(printf '%s' "$ADMIN_VER" | sed 's/\./\\./g')"
+MON_VER_RE="$(printf '%s' "$MON_VER" | sed 's/\./\\./g')"
 
 BUNDLE_NAME="socrate-suite-${SOCRATE_REF}"
 B="$WORK/$BUNDLE_NAME"
@@ -269,8 +273,8 @@ means the sites are already in line.
 
 ${fence}
 curl -s ${PUBLIC_ISSUER}/version; echo
-js=\$(curl -s ${ADMIN_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${ADMIN_URL}/\$js | grep -qF '"${ADMIN_VER}"' && echo "admin console ${ADMIN_VER}: OK" || echo "admin console: NOT ${ADMIN_VER}"
-js=\$(curl -s ${MON_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${MON_URL}/\$js | grep -qF '"${MON_VER}"' && echo "monitoring console ${MON_VER}: OK" || echo "monitoring console: NOT ${MON_VER}"
+js=\$(curl -s ${ADMIN_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${ADMIN_URL}/\$js | grep -qE '[\`"]${ADMIN_VER_RE}[\`"]' && echo "admin console ${ADMIN_VER}: OK" || echo "admin console: NOT ${ADMIN_VER}"
+js=\$(curl -s ${MON_URL}/ | grep -oE 'assets/index[.-][A-Za-z0-9_-]+\.js' | head -1); curl -s ${MON_URL}/\$js | grep -qE '[\`"]${MON_VER_RE}[\`"]' && echo "monitoring console ${MON_VER}: OK" || echo "monitoring console: NOT ${MON_VER}"
 ${fence}
 
 Expect \`"version":"${SOCRATE_REF}"\`, \`"commit":"${SOC_COMMIT:0:7}"\` and \`"build_time":"${BUILD_TIME}"\`:

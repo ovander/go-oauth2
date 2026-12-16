@@ -115,9 +115,11 @@ done
 ADMIN_VER="$(node -p "require('$ADMIN_SRC/package.json').version")"
 MON_VER="$(node -p "require('$MON_SRC/package.json').version")"
 # The minifier quotes the embedded version with double quotes (esbuild, vite 7) or backticks
-# (Oxc, vite 8): the runbook's check accepts either, with the dots escaped for grep -E.
-ADMIN_VER_RE="$(printf '%s' "$ADMIN_VER" | sed 's/\./\\./g')"
-MON_VER_RE="$(printf '%s' "$MON_VER" | sed 's/\./\\./g')"
+# (Oxc, vite 8): the runbook's check accepts either. Every grep -E metacharacter in the version
+# is escaped, so build metadata such as 1.2.3+build.1 matches literally.
+ere_escape() { printf '%s' "$1" | sed 's/[][\.*^$+?(){}|]/\\&/g'; }
+ADMIN_VER_RE="$(ere_escape "$ADMIN_VER")"
+MON_VER_RE="$(ere_escape "$MON_VER")"
 
 BUNDLE_NAME="socrate-suite-${SOCRATE_REF}"
 B="$WORK/$BUNDLE_NAME"

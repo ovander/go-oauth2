@@ -10,6 +10,15 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Documentation
+
+- **Runbook: upgrading the VPS from Ubuntu 22.04 to 24.04** (`deploy/UPGRADE-UBUNTU-24.04.md`), before
+  22.04's standard support ends in April 2027: snapshot and dump first, `do-release-upgrade`, then
+  re-enable the PGDG and Caddy sources and rebuild the indexes of databases whose collation version
+  moved with glibc (2.35 → 2.39). `deploy/scripts/socrate-os-check.sh` is its read-only check, run
+  `before` and `after`: package sources, PostgreSQL 16 and its collation versions, services
+  (`socrate-legacy` and WireGuard included), SSH and ufw, and the public endpoints.
+
 ## [1.16.4] - 2026-12-18
 
 Patch release on the **v1.x** line: the release kit refuses a bundle unpacked over an older one and

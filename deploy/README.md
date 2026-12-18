@@ -49,6 +49,7 @@ Internet ─► Caddy ─ socrate.vandermoten.eu → 127.0.0.1:8080  Socrate OAu
 | `scripts/bootstrap.sh` | One-time VPS prep (user, `/etc/socrate` + `/var/lib/socrate`, unit, Caddy site, env) |
 | `scripts/socrate-apps-access.sh` | Socrate VPS side of apps on a separate VPS: Caddy `trusted_proxies` for one address, and the restricted `apps-tunnel` SSH user ([multi-app §6.7](../docs/DEPLOYMENT-VPS-MULTI-APP.md#67-apps-on-a-separate-vps)) |
 | `scripts/apps-socrate-tunnel.sh` | Apps VPS side: the tunnel key, the pinned host key and `socrate-admin-tunnel.service` (admin API at `127.0.0.1:18082`), plus its `verify` checks (§6.7) |
+| `scripts/socrate-os-check.sh` | Read-only host check before and after an Ubuntu release upgrade: package sources, PostgreSQL 16 and its collation versions, services, SSH and ufw, public endpoints ([`UPGRADE-UBUNTU-24.04.md`](UPGRADE-UBUNTU-24.04.md)) |
 
 ## First-time setup (on the VPS)
 
@@ -113,6 +114,8 @@ the port mapping); the `127.0.0.1:8081` host mapping keeps it off the network.
   There are no down-migrations: roll back by restoring a database dump.
 - **Key rotation:** keys in `/var/lib/socrate/keys` (the unit makes that path writable).
 - **Health:** `curl http://127.0.0.1:8080/health` and `http://127.0.0.1:8081/health`.
+- **Ubuntu 22.04 → 24.04:** [`UPGRADE-UBUNTU-24.04.md`](UPGRADE-UBUNTU-24.04.md), an in-place
+  `do-release-upgrade` with a snapshot to roll back to (22.04's standard support ends in April 2027).
 
 ## Security notes
 

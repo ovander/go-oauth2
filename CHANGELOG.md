@@ -10,6 +10,26 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+## [1.16.4] - 2026-12-18
+
+Patch release on the **v1.x** line: the release kit refuses a bundle unpacked over an older one and
+checks what was deployed, and the server takes `golang.org/x/crypto` 0.61.0. No other code change,
+no migration, no change to modes, discovery or claims.
+
+### Upgrade notes
+
+- **Build the bundle with this release's kit**: `socrate-release.sh v1.16.4 v1.7.8 v1.3.4`, with the
+  current consoles (admin v1.7.8, monitoring v1.3.4, both already in production). Its runbook removes
+  the previous bundle directory before unpacking and ends by checking `/version`'s `build_time` and
+  each console's version.
+- **Redeploy** to take the dependency update: the binary changes only through it.
+
+### Changed
+
+- **deps: `golang.org/x/crypto` 0.59.0 → 0.61.0**, with `golang.org/x/sys` 0.51.0 and
+  `golang.org/x/text` 0.45.0 (#449). Socrate imports only `x/crypto/bcrypt`; `govulncheck` passed in CI
+  before and after. The CodeQL actions move to a newer v4 pin (#450).
+
 ### Fixed
 
 - **Release kit: the runbook's console check works with vite 8 builds.** It looked for the version

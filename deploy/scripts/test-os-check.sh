@@ -37,7 +37,7 @@ stub wg          'printf "%s" "${WG_IFACES-}"'
 check() {
   local name="$1"; shift; local envs=()
   while [ "$1" != -- ]; do envs+=("$1"); shift; done; shift
-  local out; out="$(env PATH="$STUB:/usr/bin:/bin" "${envs[@]}" bash "$HERE/socrate-os-check.sh" after 2>&1)"
+  local out; out="$(env PATH="$STUB:/usr/bin:/bin" ${envs[@]+"${envs[@]}"} bash "$HERE/socrate-os-check.sh" after 2>&1)"
   local ok=1 e
   for e in "$@"; do
     case "$e" in

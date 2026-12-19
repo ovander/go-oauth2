@@ -46,8 +46,15 @@ else
 fi
 
 step "packages"
-pending="$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null | grep -c '^Inst ')" || true
-if [ "${pending:-0}" = 0 ]; then
+if ! sim="$(apt-get -s -o Debug::NoLocking=1 upgrade 2>&1)"; then
+  fail "apt could not simulate the upgrade: $(printf '%s\n' "$sim" | grep -m1 '^E:')"
+  pending=error
+else
+  pending="$(printf '%s\n' "$sim" | grep -c '^Inst ')" || true
+fi
+if [ "$pending" = error ]; then
+  :
+elif [ "$pending" = 0 ]; then
   ok "no pending update"
 elif [ "$PHASE" = before ]; then
   fail "$pending pending updates: 'sudo apt update && sudo apt upgrade' and reboot before the release upgrade"

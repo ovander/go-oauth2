@@ -51,5 +51,8 @@ check() {
 check "healthy stubs: services and a C.UTF-8 database pass" -- \
   "+ok +socrate active" "+ok +database socrate: collation C.UTF-8 has no version to check"
 
+check "a failed apt simulation is a FAIL, not 'no pending update'" APT_FAIL=1 -- \
+  "+FAIL +apt could not simulate the upgrade" "-no pending update"
+
 echo "$PASS passed, $FAILED failed"
 [ "$FAILED" = 0 ]

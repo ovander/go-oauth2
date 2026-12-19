@@ -112,6 +112,10 @@ if has pg_lsclusters; then
     ok "PostgreSQL 16 answers on 5432 ($(pg_q 'SHOW server_version' | cut -d' ' -f1))"
     cand="$(apt-cache policy postgresql-16 2>/dev/null | awk '/Installed:/{print $2}')"
     info "postgresql-16 package $cand$(case "$cand" in *pgdg*) echo ' (from apt.postgresql.org)';; esac)"
+    if ! rows="$(pg_q "SELECT datname, datcollate, coalesce(datcollversion, ''), coalesce(pg_database_collation_actual_version(oid), '') FROM pg_database WHERE datallowconn ORDER BY datname")"; then
+      fail "the PostgreSQL collation query failed: run it by hand (sudo -u postgres psql) to see why"
+      rows=""
+    fi
     while IFS='|' read -r db collate recorded actual; do
       [ -n "$db" ] || continue
       if [ -z "$recorded" ] || [ -z "$actual" ]; then
@@ -124,7 +128,7 @@ if has pg_lsclusters; then
         warn "database $db: collation version $recorded recorded, $actual installed"
       fi
     done <<EOF
-$(pg_q "SELECT datname, datcollate, coalesce(datcollversion, ''), coalesce(pg_database_collation_actual_version(oid), '') FROM pg_database WHERE datallowconn ORDER BY datname")
+$rows
 EOF
   else
     fail "no PostgreSQL 16 cluster online on 5432 (pg_lsclusters)"

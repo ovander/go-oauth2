@@ -54,5 +54,8 @@ check "healthy stubs: services and a C.UTF-8 database pass" -- \
 check "a failed apt simulation is a FAIL, not 'no pending update'" APT_FAIL=1 -- \
   "+FAIL +apt could not simulate the upgrade" "-no pending update"
 
+check "a failed collation query is a FAIL, not a silent pass" PG_FAIL=1 -- \
+  "+FAIL +the PostgreSQL collation query failed"
+
 echo "$PASS passed, $FAILED failed"
 [ "$FAILED" = 0 ]

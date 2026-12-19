@@ -148,7 +148,7 @@ if unit_exists socrate-legacy; then
   st="$(systemctl is-active socrate-legacy 2>/dev/null)" || true
   [ "$st" = active ] && ok "socrate-legacy active" || fail "socrate-legacy is ${st:-unknown}"
 fi
-for u in $(systemctl list-units --no-legend --plain 'wg-quick@*' 2>/dev/null | awk '{print $1}'); do
+for u in $(systemctl list-units --all --no-legend --plain 'wg-quick@*' 2>/dev/null | awk '{print $1}'); do
   st="$(systemctl is-active "$u" 2>/dev/null)" || true
   [ "$st" = active ] && ok "$u active" || fail "$u is ${st:-unknown}"
 done

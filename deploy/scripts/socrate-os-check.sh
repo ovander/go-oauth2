@@ -152,7 +152,7 @@ for u in $(systemctl list-units --all --no-legend --plain 'wg-quick@*' 2>/dev/nu
   st="$(systemctl is-active "$u" 2>/dev/null)" || true
   [ "$st" = active ] && ok "$u active" || fail "$u is ${st:-unknown}"
 done
-has wg && info "WireGuard interfaces: $(wg show interfaces 2>/dev/null | tr -s ' ' | sed 's/^$/none/')"
+if has wg; then wgi="$(wg show interfaces 2>/dev/null)"; info "WireGuard interfaces: ${wgi:-none}"; fi
 failed="$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
 [ -z "${failed// }" ] && ok "no failed unit" || warn "failed units: $failed"
 

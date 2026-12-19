@@ -63,5 +63,8 @@ check "no recorded collation version but a libc one is flagged, not ok" "PG_ROWS
 check "a stopped wg-quick tunnel is a FAIL" WG_UNIT=wg-quick@wg0.service -- \
   "+FAIL +wg-quick@wg0.service is inactive"
 
+check "no WireGuard interface reads 'none'" -- \
+  "+WireGuard interfaces: none"
+
 echo "$PASS passed, $FAILED failed"
 [ "$FAILED" = 0 ]

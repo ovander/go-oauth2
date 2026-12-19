@@ -177,12 +177,20 @@ For those databases, rebuild their indexes and record the new version. This take
 Socrate's database, and the tables are only locked while it runs:
 
 ```bash
-for db in $(sudo -u postgres psql -XtAc "SELECT datname FROM pg_database WHERE datallowconn AND datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)"); do sudo -u postgres psql -X -d "$db" -c "REINDEX DATABASE \"$db\"" -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"; done
+for db in $(sudo -u postgres psql -XtAc "SELECT datname FROM pg_database WHERE datallowconn AND datcollversion <> pg_database_collation_actual_version(oid)"); do sudo -u postgres psql -X -d "$db" -c "REINDEX DATABASE \"$db\"" -c "ALTER DATABASE \"$db\" REFRESH COLLATION VERSION"; done
 ```
 
 Each database prints a collation-version warning, `REINDEX`, then
 `changing version from 2.35 to 2.39` and `ALTER DATABASE`.
 Nothing is printed when no database needed it.
+
+A database the check reports with **no recorded version** (`!!`, usually one carried over from a
+PostgreSQL older than 15) cannot be refreshed: PostgreSQL refuses it. Rebuild its indexes once,
+replacing `<db>` with its name:
+
+```bash
+sudo -u postgres psql -X -d <db> -c 'REINDEX DATABASE <db>'
+```
 
 ## 7. Check
 

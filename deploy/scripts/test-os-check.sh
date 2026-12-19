@@ -57,5 +57,8 @@ check "a failed apt simulation is a FAIL, not 'no pending update'" APT_FAIL=1 --
 check "a failed collation query is a FAIL, not a silent pass" PG_FAIL=1 -- \
   "+FAIL +the PostgreSQL collation query failed"
 
+check "no recorded collation version but a libc one is flagged, not ok" "PG_ROWS=socrate|en_US.UTF-8||2.39" -- \
+  "+!! +database socrate: collation en_US.UTF-8 has no recorded version" "-ok +database socrate"
+
 echo "$PASS passed, $FAILED failed"
 [ "$FAILED" = 0 ]

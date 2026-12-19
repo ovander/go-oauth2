@@ -118,8 +118,10 @@ if has pg_lsclusters; then
     fi
     while IFS='|' read -r db collate recorded actual; do
       [ -n "$db" ] || continue
-      if [ -z "$recorded" ] || [ -z "$actual" ]; then
+      if [ -z "$actual" ]; then
         ok "database $db: collation $collate has no version to check"
+      elif [ -z "$recorded" ]; then
+        warn "database $db: collation $collate has no recorded version ($actual installed): PostgreSQL cannot track it, reindex it once after the upgrade (runbook section 6)"
       elif [ "$recorded" = "$actual" ]; then
         ok "database $db: collation $collate, version $recorded"
       elif [ "$PHASE" = after ]; then

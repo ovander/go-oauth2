@@ -7,7 +7,7 @@
 # Pinned to the exact patch release in go.mod's toolchain line; CI fails if the
 # two drift. The golang images set GOTOOLCHAIN=local, so this tag — not go.mod —
 # is the Go that compiles the shipped binary.
-FROM golang:1.27.5-alpine@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d AS build
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 RUN apk add --no-cache ca-certificates
 COPY go.mod go.sum ./

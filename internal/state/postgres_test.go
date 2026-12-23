@@ -54,6 +54,10 @@ func testDB(t *testing.T) *gorm.DB {
 	t.Cleanup(func() {
 		db.Exec(`DELETE FROM rate_limit_counters`)
 		db.Exec(`DELETE FROM dpop_replay`)
+		// Each test opens its own pool; closing it keeps -count=N under max_connections.
+		if sqlDB, err := db.DB(); err == nil {
+			sqlDB.Close()
+		}
 	})
 	return db
 }

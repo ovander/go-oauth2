@@ -10,6 +10,16 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tests: the Postgres rate-limit tests no longer fail across a minute boundary.**
+  `TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts` counted on the real clock, so a run
+  that started just before a minute boundary counted in one window and read the next ("final count
+  = 0, want 50", seen in CI on #454; reproduced 3 of 3 times by starting it 60 ms before the
+  minute). It and the two other tests that count and then read or sweep (`IncrCountsAndResets`,
+  `Sweep`) now pin the store's clock a minute ahead, so every call lands in one window that ends
+  after the test. Test-only change.
+
 ### Documentation
 
 - **Runbook: upgrading the VPS from Ubuntu 22.04 to 24.04** (`deploy/UPGRADE-UBUNTU-24.04.md`), before

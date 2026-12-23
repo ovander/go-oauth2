@@ -58,6 +58,16 @@ func testDB(t *testing.T) *gorm.DB {
 	return db
 }
 
+// pinClock fixes the store's clock one minute ahead of the wall clock. Every
+// call in the test then computes the same window, and that window ends after
+// the test does, whatever second the test starts at: on the real clock, a test
+// that began just before a minute boundary counted in one window and read the
+// next (CI on #454: "final count = 0, want 50").
+func pinClock(store *PostgresRateLimitStore) {
+	fixed := time.Now().Add(time.Minute)
+	store.now = func() time.Time { return fixed }
+}
+
 // uniqueKey keeps parallel or repeated runs from colliding in a shared database.
 func uniqueKey(t *testing.T) string {
 	t.Helper()
@@ -67,6 +77,7 @@ func uniqueKey(t *testing.T) string {
 func TestPostgresRateLimitStore_IncrCountsAndResets(t *testing.T) {
 	db := testDB(t)
 	store := NewPostgresRateLimitStore(db, 2*time.Second)
+	pinClock(store)
 	ctx := context.Background()
 	key := uniqueKey(t)
 
@@ -128,6 +139,7 @@ func TestPostgresRateLimitStore_WindowsAreSeparate(t *testing.T) {
 func TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts(t *testing.T) {
 	db := testDB(t)
 	store := NewPostgresRateLimitStore(db, 5*time.Second)
+	pinClock(store)
 	ctx := context.Background()
 	key := uniqueKey(t)
 
@@ -176,6 +188,7 @@ func TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts(t *testing.T) {
 func TestPostgresRateLimitStore_Sweep(t *testing.T) {
 	db := testDB(t)
 	store := NewPostgresRateLimitStore(db, 2*time.Second)
+	pinClock(store) // the live row's window then ends after the sweep runs
 	ctx := context.Background()
 
 	// An already-expired row.

@@ -64,9 +64,20 @@ func uniqueKey(t *testing.T) string {
 	return fmt.Sprintf("%s-%d", t.Name(), time.Now().UnixNano())
 }
 
+// midMinute is well inside a minute and an hour, far from any window boundary.
+var midMinute = time.Date(2026, 11, 24, 15, 4, 30, 0, time.UTC)
+
+// pinClock freezes the store's clock so every Incr and Peek of a test lands in
+// one window. With the real clock, a test that straddles a boundary increments
+// one window's row and then reads the next, empty one.
+func pinClock(s *PostgresRateLimitStore, at time.Time) *PostgresRateLimitStore {
+	s.now = func() time.Time { return at }
+	return s
+}
+
 func TestPostgresRateLimitStore_IncrCountsAndResets(t *testing.T) {
 	db := testDB(t)
-	store := NewPostgresRateLimitStore(db, 2*time.Second)
+	store := pinClock(NewPostgresRateLimitStore(db, 2*time.Second), midMinute)
 	ctx := context.Background()
 	key := uniqueKey(t)
 
@@ -78,8 +89,8 @@ func TestPostgresRateLimitStore_IncrCountsAndResets(t *testing.T) {
 		if got != want {
 			t.Fatalf("Incr #%d returned %d", want, got)
 		}
-		if !reset.After(time.Now()) {
-			t.Fatalf("reset %v is not in the future", reset)
+		if wantReset := time.Date(2026, 11, 24, 15, 5, 0, 0, time.UTC); !reset.Equal(wantReset) {
+			t.Fatalf("reset = %v, want the end of the window %v", reset, wantReset)
 		}
 	}
 
@@ -127,7 +138,7 @@ func TestPostgresRateLimitStore_WindowsAreSeparate(t *testing.T) {
 // separate instances — must not lose counts.
 func TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts(t *testing.T) {
 	db := testDB(t)
-	store := NewPostgresRateLimitStore(db, 5*time.Second)
+	store := pinClock(NewPostgresRateLimitStore(db, 5*time.Second), midMinute)
 	ctx := context.Background()
 	key := uniqueKey(t)
 
@@ -175,7 +186,9 @@ func TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts(t *testing.T) {
 
 func TestPostgresRateLimitStore_Sweep(t *testing.T) {
 	db := testDB(t)
-	store := NewPostgresRateLimitStore(db, 2*time.Second)
+	// Mid-hour and in the future, so the live row outlives Sweep's
+	// expires_at <= now() and Incr and Peek share one hour window.
+	store := pinClock(NewPostgresRateLimitStore(db, 2*time.Second), time.Date(2099, 1, 1, 12, 30, 0, 0, time.UTC))
 	ctx := context.Background()
 
 	// An already-expired row.
@@ -315,7 +328,7 @@ func TestPostgresReplayStore_Sweep(t *testing.T) {
 // A limiter over the real store enforces the configured limit end to end.
 func TestStoreLimiter_OverPostgres(t *testing.T) {
 	db := testDB(t)
-	l := NewStoreLimiter(NewPostgresRateLimitStore(db, 2*time.Second), "test", 3, time.Minute)
+	l := NewStoreLimiter(pinClock(NewPostgresRateLimitStore(db, 2*time.Second), midMinute), "test", 3, time.Minute)
 	key := uniqueKey(t)
 
 	for i := 1; i <= 3; i++ {

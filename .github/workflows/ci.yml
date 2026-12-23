@@ -82,6 +82,11 @@ jobs:
       - name: VPS installer preflight test
         run: bash deploy/release-kit/test-vps-install.sh
 
+      # The OS-upgrade check decides whether a host looks ready or healthy: run it against stub
+      # apt/systemctl/PostgreSQL/sshd so a failed probe cannot pass as a clean result.
+      - name: OS upgrade check test
+        run: bash deploy/scripts/test-os-check.sh
+
       - name: Toolchain matches go.mod (CI and Dockerfile)
         run: |
           want=$(awk '/^toolchain /{t=$2} /^go /{g="go"$2} END{print (t != "" ? t : g)}' go.mod)

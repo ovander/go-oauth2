@@ -19,6 +19,16 @@ Capabilities**, non-breaking).
   `before` and `after`: package sources, PostgreSQL 16 and its collation versions, services
   (`socrate-legacy` and WireGuard included), SSH and ufw, and the public endpoints.
 
+### Fixed
+
+- **Flaky test: the Postgres rate-limit tests no longer depend on the wall clock.** Four tests in
+  `internal/state` counted with `Incr` and read back with `Peek` on the real clock; one that started
+  just before a minute (or, for the sweep test, hour) boundary read the next, empty window and
+  failed with `final count = 0, want 50` (seen in CI on PR #454). They now pin the store's clock
+  mid-window, as `TestPostgresRateLimitStore_WindowsAreSeparate` already did. The tests' database
+  helper also closes its connection pool, so `go test -count=N` no longer exhausts Postgres
+  connections. Test-only; no code change.
+
 ## [1.16.4] - 2026-12-18
 
 Patch release on the **v1.x** line: the release kit refuses a bundle unpacked over an older one and

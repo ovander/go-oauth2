@@ -52,7 +52,7 @@ From the folder holding the three clones (or symlinks to them), named `go-oauth2
 `oauth2-admin` and `oauth2-monitoring`:
 
 ```bash
-bash go-oauth2/deploy/release-kit/socrate-release.sh v1.16.4 v1.7.8 v1.3.4
+bash go-oauth2/deploy/release-kit/socrate-release.sh v1.16.5 v1.7.9 v1.3.5
 ```
 
 The arguments are the Socrate, admin console and monitoring console tags. Each must be an

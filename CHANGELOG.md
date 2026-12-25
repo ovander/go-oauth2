@@ -10,6 +10,25 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+## [1.16.5] - 2026-12-25
+
+Patch release on the **v1.x** line: the server takes `golang.org/x/crypto` 0.62.0, and the release
+carries the Ubuntu 24.04 upgrade runbook with its check script. No other code change, no migration,
+no change to modes, discovery or claims.
+
+### Upgrade notes
+
+- **Build the bundle with this release's kit**: `socrate-release.sh v1.16.5 v1.7.9 v1.3.5`, with the
+  consoles released alongside it (admin v1.7.9, monitoring v1.3.5: dependency patch updates).
+- **Redeploy** to take the dependency update: the binary changes only through it. Nothing is
+  urgent: `govulncheck` reports nothing before or after.
+
+### Changed
+
+- **deps: `golang.org/x/crypto` 0.61.0 → 0.62.0** (#456). Socrate imports only
+  `x/crypto/bcrypt`. The container image's `golang:1.27.5-alpine` base moves to a newer digest
+  (#455; the release kit builds without it), and the CodeQL actions to a newer v4 pin (#457).
+
 ### Documentation
 
 - **Runbook: upgrading the VPS from Ubuntu 22.04 to 24.04** (`deploy/UPGRADE-UBUNTU-24.04.md`), before

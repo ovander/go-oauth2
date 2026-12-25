@@ -328,7 +328,9 @@ func TestPostgresReplayStore_Sweep(t *testing.T) {
 // A limiter over the real store enforces the configured limit end to end.
 func TestStoreLimiter_OverPostgres(t *testing.T) {
 	db := testDB(t)
-	l := NewStoreLimiter(NewPostgresRateLimitStore(db, 2*time.Second), "test", 3, time.Minute)
+	store := NewPostgresRateLimitStore(db, 2*time.Second)
+	pinClock(store) // otherwise a boundary between requests resets the count
+	l := NewStoreLimiter(store, "test", 3, time.Minute)
 	key := uniqueKey(t)
 
 	for i := 1; i <= 3; i++ {

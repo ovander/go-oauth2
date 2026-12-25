@@ -16,9 +16,9 @@ Capabilities**, non-breaking).
   `TestPostgresRateLimitStore_ConcurrentIncrDoesNotLoseCounts` counted on the real clock, so a run
   that started just before a minute boundary counted in one window and read the next ("final count
   = 0, want 50", seen in CI on #454; reproduced 3 of 3 times by starting it 60 ms before the
-  minute). It and the two other tests that count and then read or sweep (`IncrCountsAndResets`,
-  `Sweep`) now pin the store's clock a minute ahead, so every call lands in one window that ends
-  after the test. Test-only change.
+  minute). It and the three other tests that count and then read, sweep or limit
+  (`IncrCountsAndResets`, `Sweep`, `TestStoreLimiter_OverPostgres`) now pin the store's clock a
+  minute ahead, so every call lands in one window that ends after the test. Test-only change.
 
 ### Documentation
 

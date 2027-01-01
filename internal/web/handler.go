@@ -232,12 +232,12 @@ func (h *WebHandler) ResetPasswordSubmit(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if len(password) < 8 {
+	if err := auth.ValidatePassword(password); err != nil {
 		data := map[string]interface{}{
 			"Title":   "Reset Password",
 			"AppName": appName,
 			"Token":   token,
-			"Error":   "Password must be at least 8 characters",
+			"Error":   err.Error(),
 		}
 		h.render(w, "reset_password.html", data)
 		return
@@ -380,13 +380,13 @@ func (h *WebHandler) AcceptInviteSubmit(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if len(password) < 8 {
+	if err := auth.ValidatePassword(password); err != nil {
 		data := map[string]interface{}{
 			"Title":   "Accept Invitation",
 			"Token":   token,
 			"Email":   claims.Email,
 			"AppName": appName,
-			"Error":   "Password must be at least 8 characters",
+			"Error":   err.Error(),
 		}
 		h.render(w, "accept_invite.html", data)
 		return
@@ -517,8 +517,8 @@ func (h *WebHandler) SignupSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if len(password) < 8 {
-		data["Error"] = "Password must be at least 8 characters"
+	if err := auth.ValidatePassword(password); err != nil {
+		data["Error"] = err.Error()
 		h.render(w, "signup.html", data)
 		return
 	}

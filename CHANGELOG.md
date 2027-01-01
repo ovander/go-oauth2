@@ -10,6 +10,15 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Hosted password pages: the real rules are shown, and a refused password no longer looks like a dead
+  link.** The reset, sign-up and invitation pages asked for 8 characters, while the server requires 12
+  with an uppercase letter, a lowercase letter, a digit and a special character. On the reset page any
+  other refusal then read "This password reset link is invalid or has expired", although the link was
+  fine. The three pages now state the rules and check them before submitting, so a refused password
+  names the rule it broke and keeps the form. The rules themselves are unchanged. Deploy note: none.
+
 ## [1.16.5] - 2026-12-25
 
 Patch release on the **v1.x** line: the server takes `golang.org/x/crypto` 0.62.0, and the release

@@ -10,6 +10,15 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A password reset lifts the lock that wrong passwords set.** A user who failed five times and then
+  reset the password through the emailed link was still refused with the new, right password until the
+  lock ended (15 minutes by default). The reset now clears the failed-attempt counter and that lock, in
+  the same write as the new password. An admin's block is kept: it uses the same column, set far in the
+  future, and a reset does not touch a lock that ends after the lockout duration. With
+  `LOCKOUT_SOURCE_MODE=enforce`, a source's own lock still runs its full duration. Deploy note: none.
+
 ## [1.16.6] - 2027-01-01
 
 Patch release on the **v1.x** line: the hosted reset, sign-up and invitation pages show the real

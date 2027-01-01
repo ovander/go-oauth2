@@ -267,6 +267,8 @@ User clicks the reset link from their email.
 
 User is shown a success page with a "Sign in" button that redirects to the app's login flow.
 
+A lock set by wrong passwords is lifted, so the new password works at once. An admin block stays.
+
 ---
 
 ## 4. Email Verification Flow

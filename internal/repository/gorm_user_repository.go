@@ -71,6 +71,10 @@ type PasswordChange struct {
 	// ConfirmedAt, when set, also marks the user verified and stores it as
 	// confirmed_at (an invited account choosing its first password).
 	ConfirmedAt *time.Time
+	// ClearLockUntil, when set, also clears the failed sign-in count and a
+	// lock that ends no later than it. An admin's block is the same column set
+	// far in the future, so the bound keeps it.
+	ClearLockUntil *time.Time
 	// OnlyIfUnchangedSince, when set, applies the change only if
 	// password_changed_at still holds the value it carries (nil: never
 	// changed): a password-reset link checked against the last change cannot
@@ -199,6 +203,10 @@ func (r *userRepository) SetPassword(ctx context.Context, userID uint, change Pa
 	if change.ConfirmedAt != nil {
 		columns["is_verified"] = true
 		columns["confirmed_at"] = *change.ConfirmedAt
+	}
+	if change.ClearLockUntil != nil {
+		columns["failed_login_attempts"] = 0
+		columns["locked_until"] = gorm.Expr("CASE WHEN locked_until > ? THEN locked_until END", *change.ClearLockUntil)
 	}
 	// One UPDATE statement (updated_at is set with it): the new hash and the
 	// revocation cannot be saved apart.

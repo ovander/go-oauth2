@@ -188,6 +188,37 @@ func TestUserRepository_UpdateKeepsGuardedColumns(t *testing.T) {
 		}
 	})
 
+	t.Run("SetPassword clears a lock only up to ClearLockUntil", func(t *testing.T) {
+		now := time.Now().Truncate(time.Second)
+		limit := now.Add(15 * time.Minute)
+		block := now.Add(100 * 365 * 24 * time.Hour)
+		for name, tc := range map[string]struct {
+			lock, clear *time.Time
+			attempts    int
+			keepsLock   bool
+		}{
+			"automatic lock": {lock: &limit, clear: &limit},
+			"admin block":    {lock: &block, clear: &limit, keepsLock: true},
+			"no lock":        {clear: &limit},
+			"not asked":      {lock: &limit, attempts: 5, keepsLock: true},
+		} {
+			u := newUser(t)
+			if err := tx.Model(&model.User{}).Where("id = ?", u.ID).
+				Updates(map[string]interface{}{"failed_login_attempts": 5, "locked_until": tc.lock}).Error; err != nil {
+				t.Fatal(err)
+			}
+			if err := repo.SetPassword(ctx, u.ID, repository.PasswordChange{HashedPassword: "x", ClearLockUntil: tc.clear}); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			got := load(t, u.ID)
+			if got.FailedLoginAttempts != tc.attempts || (got.LockedUntil != nil) != tc.keepsLock ||
+				(tc.keepsLock && !got.LockedUntil.Equal(*tc.lock)) {
+				t.Errorf("%s: failed_login_attempts %d, locked_until %v; want %d, lock kept %v",
+					name, got.FailedLoginAttempts, got.LockedUntil, tc.attempts, tc.keepsLock)
+			}
+		}
+	})
+
 	t.Run("SetPassword on a missing or deleted user", func(t *testing.T) {
 		u := newUser(t)
 		if err := repo.SetPassword(ctx, u.ID+1_000_000, repository.PasswordChange{HashedPassword: "x"}); !errors.Is(err, gorm.ErrRecordNotFound) {

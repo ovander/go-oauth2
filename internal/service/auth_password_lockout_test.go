@@ -81,6 +81,12 @@ func (r *lockoutUserRepo) SetPassword(_ context.Context, id uint, c repository.P
 	if c.ChangedAt != nil {
 		u.PasswordChangedAt = c.ChangedAt
 	}
+	if c.ClearLockUntil != nil {
+		u.FailedLoginAttempts = 0
+		if u.LockedUntil != nil && !u.LockedUntil.After(*c.ClearLockUntil) {
+			u.LockedUntil = nil
+		}
+	}
 	u.TokenVersion++
 	return nil
 }

@@ -90,6 +90,12 @@ func (p passwordPage) submitPassword(password string) string {
 
 // Each page states the rules auth.ValidatePassword enforces.
 func TestPasswordPages_StateTheEnforcedRules(t *testing.T) {
+	// The limits the pages quote are the enforced ones: 12 and 72 pass, 11 and 73 do not.
+	for length, ok := range map[int]bool{11: false, 12: true, 72: true, 73: false} {
+		if err := auth.ValidatePassword("Aa1!" + strings.Repeat("x", length-4)); (err == nil) != ok {
+			t.Errorf("a %d-character password: %v; update the three pages with the rule", length, err)
+		}
+	}
 	for _, p := range passwordPages(t) {
 		rr := httptest.NewRecorder()
 		p.get(rr, httptest.NewRequest(http.MethodGet, "/?token="+url.QueryEscape(p.token), nil))

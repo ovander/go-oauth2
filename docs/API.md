@@ -307,12 +307,14 @@ password (since v1.16.1). While an account is locked, only the right password ge
 locked; a wrong one gets `401` invalid credentials, like an unknown email, after the same password
 check (since v1.15.0). Neither the lock nor the attempt that sets it reveals that the account
 exists. The same holds wherever a password is checked: the hosted login, admin login, `/elevate`
-and change-password.
+and change-password. Resetting the password through the emailed link clears the counter and this
+lock, but not an admin block (since v1.16.7).
 With `LOCKOUT_SOURCE_MODE=enforce` (#403) the count is kept per account **and source** (the
 client's IPv4 address, or the /64 of its IPv6 address): reaching the limit locks that source out
 of that account for the lockout duration, and the owner signing in from elsewhere is unaffected.
 The answers are the same as for an account-wide lock (`401` for a wrong password, `403` for the
 right one from the locked source). An account-wide lock, such as an admin block, still applies.
+A source's lock always runs its full duration: neither a password reset nor an admin unlock ends it.
 A TOTP code is accepted once (since v1.14.5): the same code again, or a code of an earlier
 30-second step, is refused as a wrong code, including the code that confirmed the enrollment.
 

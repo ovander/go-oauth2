@@ -1126,9 +1126,12 @@ func (s *authService) ResetPassword(ctx context.Context, token, newPassword stri
 	// every existing token are one write.
 	// Written only if the password has not changed since it was read above,
 	// so a change that lands meanwhile is not overwritten by this link.
+	// It also lifts the lock that wrong passwords set, which would refuse the
+	// new password until it ended; an admin's block, which ends later, stays.
 	now := time.Now()
+	lockEnd := now.Add(s.lockoutDuration)
 	if err := s.userRepo.SetPassword(ctx, user.ID, repository.PasswordChange{
-		HashedPassword: hashedPassword, ClearMustChangePassword: true, ChangedAt: &now,
+		HashedPassword: hashedPassword, ClearMustChangePassword: true, ChangedAt: &now, ClearLockUntil: &lockEnd,
 		OnlyIfUnchangedSince: &repository.PasswordState{ChangedAt: user.PasswordChangedAt},
 	}); err != nil {
 		if errors.Is(err, repository.ErrPasswordChangedMeanwhile) {

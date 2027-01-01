@@ -258,7 +258,8 @@ User clicks the reset link from their email.
 ### Validation
 
 - Token must be valid and not expired (1 hour TTL)
-- Password must be at least 8 characters
+- Password must be 12 to 72 characters, with an uppercase letter, a lowercase letter, a digit and a
+  special character; a refused password shows the rule it broke and does not use up the link
 - Password confirmation must match
 - Token is single-use (marked as used after reset)
 

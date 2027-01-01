@@ -93,7 +93,7 @@ func TestPasswordPages_StateTheEnforcedRules(t *testing.T) {
 	for _, p := range passwordPages(t) {
 		rr := httptest.NewRecorder()
 		p.get(rr, httptest.NewRequest(http.MethodGet, "/?token="+url.QueryEscape(p.token), nil))
-		for _, want := range []string{"12 characters", "uppercase", "lowercase", "digit", "special character"} {
+		for _, want := range []string{"12 to 72 characters", "uppercase", "lowercase", "digit", "special character"} {
 			if !strings.Contains(rr.Body.String(), want) {
 				t.Errorf("%s page does not mention %q", p.name, want)
 			}
@@ -105,11 +105,12 @@ func TestPasswordPages_StateTheEnforcedRules(t *testing.T) {
 // can try again. The reset page used to say the link was invalid or expired.
 func TestPasswordPages_RefusedPasswordNamesTheRule(t *testing.T) {
 	cases := map[string]error{
-		"Sh0rt!":           auth.ErrPasswordTooShort,
-		"Sh0rt-pw!":        auth.ErrPasswordTooShort,
-		"no-uppercase-1!":  auth.ErrPasswordNoUppercase,
-		"No-Digits-Here!":  auth.ErrPasswordNoDigit,
-		"NoSpecialChars12": auth.ErrPasswordNoSpecial,
+		"Sh0rt!":                         auth.ErrPasswordTooShort,
+		"Sh0rt-pw!":                      auth.ErrPasswordTooShort,
+		"no-uppercase-1!":                auth.ErrPasswordNoUppercase,
+		"No-Digits-Here!":                auth.ErrPasswordNoDigit,
+		"NoSpecialChars12":               auth.ErrPasswordNoSpecial,
+		"Aa1!" + strings.Repeat("x", 69): auth.ErrPasswordTooLong,
 	}
 	for _, p := range passwordPages(t) {
 		for password, want := range cases {

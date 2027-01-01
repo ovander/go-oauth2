@@ -10,6 +10,17 @@ Capabilities**, non-breaking).
 
 ## [Unreleased]
 
+## [1.16.6] - 2027-01-01
+
+Patch release on the **v1.x** line: the hosted reset, sign-up and invitation pages show the real
+password rules, and a refused password no longer looks like an expired reset link. No migration, no
+change to the password rules, modes, discovery or claims.
+
+### Upgrade notes
+
+- **Redeploy the server** to fix the pages; applications have nothing to change. Build the bundle with
+  `socrate-release.sh v1.16.6 v1.7.9 v1.3.5`: the consoles are the ones already in production.
+
 ### Fixed
 
 - **Hosted password pages: the real rules are shown, and a refused password no longer looks like a dead
